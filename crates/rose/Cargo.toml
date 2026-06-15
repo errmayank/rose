@@ -1,0 +1,15 @@
+[package]
+name = "rose"
+version.workspace = true
+description = "Cross-platform GUI framework."
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = true
+categories = ["gui", "rendering", "graphics"]
+keywords = ["desktop", "gui"]
+include = ["/README.md", "/src/**"]
+
+[lib]
+name = "rose"
+path = "src/rose.rs"
