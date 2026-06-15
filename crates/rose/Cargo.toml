@@ -2,13 +2,14 @@
 name = "rose"
 version.workspace = true
 description = "Cross-platform GUI framework."
+license.workspace = true
 repository.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = true
 categories = ["gui", "rendering", "graphics"]
 keywords = ["desktop", "gui"]
-include = ["/README.md", "/src/**"]
+include = ["/LICENSE*", "/README.md", "/src/**"]
 
 [lib]
 name = "rose"

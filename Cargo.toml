@@ -4,6 +4,7 @@ members = ["crates/rose"]
 
 [workspace.package]
 version = "0.0.0"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/errmayank/rose"
 edition = "2024"
 rust-version = "1.94.0"
