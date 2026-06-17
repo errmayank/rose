@@ -14,3 +14,6 @@ include = ["/LICENSE*", "/README.md", "/src/**"]
 [lib]
 name = "rose"
 path = "src/rose.rs"
+
+[lints]
+workspace = true
