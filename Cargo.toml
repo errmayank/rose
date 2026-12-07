@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rose"]
+members = ["crates/renderer", "crates/rose", "crates/scene", "crates/view", "crates/window"]
 
 [workspace.package]
 version = "0.0.0"
@@ -9,6 +9,24 @@ repository = "https://github.com/errmayank/rose"
 edition = "2024"
 rust-version = "1.94.0"
 publish = false
+
+[workspace.dependencies]
+##################################################
+# External crates
+##################################################
+bytemuck = { version = "1.25", features = ["derive"] }
+futures = { version = "0.3", default-features = false, features = ["executor", "std"] }
+palette = { version = "0.7", default-features = false, features = ["std"] }
+wgpu = { version = "31.0" }
+winit = { version = "0.30" }
+
+##################################################
+# Workspace member crates
+##################################################
+renderer = { path = "crates/renderer" }
+scene = { path = "crates/scene" }
+view = { path = "crates/view" }
+window = { path = "crates/window" }
 
 [workspace.lints.rust]
 # Visibility.

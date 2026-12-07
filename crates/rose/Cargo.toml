@@ -7,7 +7,7 @@ repository.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = true
-categories = ["gui", "rendering", "graphics"]
+categories = ["graphics", "gui", "rendering"]
 keywords = ["desktop", "gui"]
 include = ["/LICENSE*", "/README.md", "/src/**"]
 
@@ -17,3 +17,8 @@ path = "src/rose.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+scene.workspace = true
+view.workspace = true
+window.workspace = true
