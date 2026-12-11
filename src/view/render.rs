@@ -1,6 +1,8 @@
-use scene::{Pixels, Scene, Size};
-
-use crate::{Element, ElementContext, Error, element::AnyElement};
+use crate::{
+    Error,
+    scene::{Pixels, Scene, Size},
+    view::{Element, ElementContext, element::AnyElement},
+};
 
 pub trait Render {
     fn render(&mut self) -> impl Element;
@@ -11,7 +13,7 @@ pub trait Render {
 /// # Errors
 ///
 /// Returns an error when the element tree cannot be laid out.
-pub fn draw(
+pub(crate) fn draw(
     view: &mut impl Render,
     viewport_size: Size<Pixels>,
     scale_factor: f32,

@@ -1,7 +1,3 @@
-mod error;
-
-pub use self::error::Error;
-
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 use winit::{
     application::ApplicationHandler,
@@ -11,9 +7,12 @@ use winit::{
     window::{Window as WinitWindow, WindowId},
 };
 
-use renderer::{RenderOutcome, Renderer};
-use scene::{Color, Pixels, Size};
-use view::Render;
+use crate::{
+    Error,
+    renderer::{RenderOutcome, Renderer},
+    scene::{Color, Pixels, Size},
+    view::{self, Render},
+};
 
 /// Opens a native window and runs the window event loop.
 ///
@@ -114,7 +113,7 @@ impl<R: Render> Application<R> {
                     self.renderer = Some(renderer);
                 }
                 Err(error) => {
-                    self.fail(event_loop, Error::CreateRenderer(error));
+                    self.fail(event_loop, error);
                     return;
                 }
             }
@@ -164,7 +163,7 @@ impl<R: Render> Application<R> {
         ) {
             Ok(scene) => scene,
             Err(error) => {
-                self.fail(event_loop, Error::DrawView(error));
+                self.fail(event_loop, error);
                 return;
             }
         };
@@ -187,7 +186,7 @@ impl<R: Render> Application<R> {
                     window.request_redraw();
                 }
             }
-            Err(error) => self.fail(event_loop, Error::RenderFrame(error)),
+            Err(error) => self.fail(event_loop, error),
         }
     }
 

@@ -1489,23 +1489,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
-name = "renderer"
-version = "0.0.0"
-dependencies = [
- "bytemuck",
- "palette",
- "scene",
- "wgpu",
- "winit",
-]
-
-[[package]]
 name = "rose"
 version = "0.0.0"
 dependencies = [
- "scene",
- "view",
- "window",
+ "bytemuck",
+ "futures",
+ "palette",
+ "taffy",
+ "wgpu",
+ "winit",
 ]
 
 [[package]]
@@ -1569,10 +1561,6 @@ checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
 ]
-
-[[package]]
-name = "scene"
-version = "0.0.0"
 
 [[package]]
 name = "scoped-tls"
@@ -1924,14 +1912,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "view"
-version = "0.0.0"
-dependencies = [
- "scene",
- "taffy",
-]
 
 [[package]]
 name = "walkdir"
@@ -2330,17 +2310,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "window"
-version = "0.0.0"
-dependencies = [
- "futures",
- "renderer",
- "scene",
- "view",
- "winit",
 ]
 
 [[package]]

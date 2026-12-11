@@ -1,7 +1,9 @@
-use scene::{Bounds, Edges, Pixels, Point, Size};
 use taffy::{AvailableSpace, Dimension, LengthPercentage, NodeId, Rect, TaffyTree};
 
-use crate::Error;
+use crate::{
+    Error,
+    scene::{Bounds, Edges, Pixels, Point, Size},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LayoutId(NodeId);

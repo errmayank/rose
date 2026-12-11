@@ -1,9 +1,9 @@
-use scene::{Bounds, Color, Pixels, Point, Quad, Scene};
 use std::fmt;
 
 use crate::{
     Error,
-    layout::{LayoutEngine, LayoutId, Style},
+    scene::{Bounds, Color, Pixels, Point, Quad, Scene},
+    view::layout::{LayoutEngine, LayoutId, Style},
 };
 
 pub trait Element: 'static {

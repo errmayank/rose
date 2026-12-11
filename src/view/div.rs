@@ -1,9 +1,11 @@
-use scene::{Bounds, Color, Edges, Pixels};
-
 use crate::{
-    Element, ElementContext, Error,
-    element::AnyElement,
-    layout::{FlexDirection, LayoutId, Length, Style},
+    Error,
+    scene::{Bounds, Color, Edges, Pixels},
+    view::{
+        Element, ElementContext,
+        element::AnyElement,
+        layout::{FlexDirection, LayoutId, Length, Style},
+    },
 };
 
 #[derive(Debug, Default)]

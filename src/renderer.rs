@@ -1,7 +1,3 @@
-mod error;
-
-pub use self::error::Error;
-
 use bytemuck::{Pod, Zeroable};
 use palette::{LinSrgb, Srgb};
 use std::{fmt, sync::Arc};
@@ -19,7 +15,10 @@ use wgpu::{
 };
 use winit::{dpi::PhysicalSize, event_loop::OwnedDisplayHandle, window::Window};
 
-use scene::{Color, Quad, Scene};
+use crate::{
+    Error,
+    scene::{Color, Quad, Scene},
+};
 
 const INITIAL_QUAD_INSTANCE_BUFFER_SIZE: BufferAddress = 4096;
 const QUAD_INSTANCE_ATTRIBUTES: [VertexAttribute; 3] =
@@ -49,7 +48,7 @@ impl From<Quad> for QuadInstance {
     }
 }
 
-pub struct Renderer {
+pub(crate) struct Renderer {
     instance: Instance,
     adapter: Adapter,
     device: Device,
@@ -82,7 +81,7 @@ impl Renderer {
     ///
     /// Returns an error when the surface, adapter, device, or surface configuration cannot be
     /// created.
-    pub async fn new(
+    pub(crate) async fn new(
         display_handle: OwnedDisplayHandle,
         window: Arc<Window>,
         background: Color,
@@ -158,7 +157,7 @@ impl Renderer {
         Ok(renderer)
     }
 
-    pub fn resize(&mut self, size: PhysicalSize<u32>) {
+    pub(crate) fn resize(&mut self, size: PhysicalSize<u32>) {
         if self.surface_config.width == size.width && self.surface_config.height == size.height {
             return;
         }
@@ -174,7 +173,7 @@ impl Renderer {
     ///
     /// Returns an error when the scene has more quads than the device can hold, or when the
     /// surface cannot recover from acquisition or validation failures.
-    pub fn render(&mut self, scene: &Scene) -> Result<RenderOutcome, Error> {
+    pub(crate) fn render(&mut self, scene: &Scene) -> Result<RenderOutcome, Error> {
         if self.surface_config.width == 0 || self.surface_config.height == 0 {
             return Ok(RenderOutcome::Skipped);
         }
@@ -344,7 +343,7 @@ impl Renderer {
         globals_bind_group_layout: &BindGroupLayout,
         format: TextureFormat,
     ) -> RenderPipeline {
-        let shader = device.create_shader_module(wgpu::include_wgsl!("shaders.wgsl"));
+        let shader = device.create_shader_module(wgpu::include_wgsl!("renderer/shaders.wgsl"));
         let layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: None,
             bind_group_layouts: &[Some(globals_bind_group_layout)],
@@ -438,7 +437,7 @@ impl Renderer {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RenderOutcome {
+pub(crate) enum RenderOutcome {
     Presented,
     Skipped,
     NeedsRedraw,

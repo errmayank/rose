@@ -1,19 +1,20 @@
-[workspace]
-resolver = "3"
-members = ["crates/renderer", "crates/rose", "crates/scene", "crates/view", "crates/window"]
-
-[workspace.package]
+[package]
+name = "rose"
 version = "0.0.0"
+description = "Cross-platform GPU-accelerated GUI framework."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/errmayank/rose"
 edition = "2024"
 rust-version = "1.94.0"
-publish = false
+categories = ["graphics", "gui", "rendering"]
+keywords = ["desktop", "gui"]
+include = ["/LICENSE*", "/README.md", "/src/**"]
 
-[workspace.dependencies]
-##################################################
-# External crates
-##################################################
+[lib]
+name = "rose"
+path = "src/rose.rs"
+
+[dependencies]
 bytemuck = { version = "1.25", features = ["derive"] }
 futures = { version = "0.3", default-features = false, features = ["executor", "std"] }
 palette = { version = "0.7", default-features = false, features = ["std"] }
@@ -21,25 +22,17 @@ taffy = { version = "0.16", default-features = false, features = ["flexbox", "st
 wgpu = { version = "31.0" }
 winit = { version = "0.30" }
 
-##################################################
-# Workspace member crates
-##################################################
-renderer = { path = "crates/renderer" }
-scene = { path = "crates/scene" }
-view = { path = "crates/view" }
-window = { path = "crates/window" }
-
-[workspace.lints.rust]
+[lints.rust]
 # Visibility.
 missing_debug_implementations = "warn"
 unreachable_pub = "warn"
 
-[workspace.lints.rustdoc]
+[lints.rustdoc]
 # Docs.
 bare_urls = "warn"
 broken_intra_doc_links = "warn"
 
-[workspace.lints.clippy]
+[lints.clippy]
 # Suppressions.
 allow_attributes = "warn"
 allow_attributes_without_reason = "warn"
