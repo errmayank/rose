@@ -1,7 +1,13 @@
+mod div;
 mod element;
+mod error;
+mod layout;
 mod render;
-mod text;
 
-pub use element::{Element, ElementKind, IntoContent};
-pub use render::Render;
-pub use text::Text;
+pub use self::{
+    div::Div,
+    element::{Element, ElementContext},
+    error::Error,
+    layout::{FlexDirection, LayoutId, Length, Style},
+    render::{Render, draw},
+};

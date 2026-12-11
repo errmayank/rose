@@ -1,77 +1,130 @@
-mod private {
-    pub trait Sealed {}
+use scene::{Bounds, Color, Pixels, Point, Quad, Scene};
+use std::fmt;
+
+use crate::{
+    Error,
+    layout::{LayoutEngine, LayoutId, Style},
+};
+
+pub trait Element: 'static {
+    type RequestLayoutState: 'static;
+
+    /// # Errors
+    ///
+    /// Returns an error when the layout engine rejects the element's layout request.
+    fn request_layout(
+        &mut self,
+        context: &mut ElementContext,
+    ) -> Result<(LayoutId, Self::RequestLayoutState), Error>;
+
+    /// # Errors
+    ///
+    /// Returns an error when the layout of the element or its children cannot be read.
+    fn paint(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        request_layout: &mut Self::RequestLayoutState,
+        context: &mut ElementContext,
+    ) -> Result<(), Error>;
 }
 
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub struct Element {
-    kind: ElementKind,
-    content: Vec<Element>,
+#[derive(Debug)]
+pub struct ElementContext {
+    pub(crate) layout: LayoutEngine,
+    pub(crate) scene: Scene,
+    scale_factor: f32,
+    parent_origin: Point<Pixels>,
 }
 
-pub trait IntoContent: private::Sealed {
-    fn into_content(self) -> Vec<Element>;
-}
-
-impl IntoContent for Element {
-    fn into_content(self) -> Vec<Element> {
-        vec![self]
-    }
-}
-
-impl private::Sealed for Element {}
-
-impl IntoContent for Vec<Element> {
-    fn into_content(self) -> Vec<Element> {
-        self
-    }
-}
-
-impl private::Sealed for Vec<Element> {}
-
-impl<const CONTENT_COUNT: usize> IntoContent for [Element; CONTENT_COUNT] {
-    fn into_content(self) -> Vec<Element> {
-        Vec::from(self)
-    }
-}
-
-impl<const CONTENT_COUNT: usize> private::Sealed for [Element; CONTENT_COUNT] {}
-
-impl Element {
-    #[must_use]
-    pub fn new() -> Self {
+impl ElementContext {
+    pub(crate) fn new(scale_factor: f32) -> Self {
         Self {
-            kind: ElementKind::Container,
-            content: Vec::new(),
+            layout: LayoutEngine::default(),
+            scene: Scene::new(),
+            scale_factor,
+            parent_origin: Point::default(),
         }
     }
 
-    #[must_use]
-    pub(crate) fn text(content: impl Into<String>) -> Self {
-        Self {
-            kind: ElementKind::Text {
-                value: content.into(),
-            },
-            content: Vec::new(),
-        }
+    /// # Errors
+    ///
+    /// Returns an error when the layout engine rejects the style or children.
+    pub fn request_layout(
+        &mut self,
+        style: Style,
+        children: &[LayoutId],
+    ) -> Result<LayoutId, Error> {
+        self.layout.request_layout(style, children)
     }
 
-    #[must_use]
-    pub fn content(mut self, content: impl IntoContent) -> Self {
-        self.content = content.into_content();
-        self
-    }
-
-    #[must_use]
-    pub const fn kind(&self) -> &ElementKind {
-        &self.kind
+    pub fn paint_quad(&mut self, bounds: Bounds<Pixels>, background: Color) {
+        self.scene.insert_quad(Quad {
+            bounds: bounds.scale(self.scale_factor),
+            background,
+        });
     }
 }
 
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub enum ElementKind {
-    #[default]
-    Container,
-    Text {
-        value: String,
-    },
+pub(crate) struct AnyElement(Box<dyn ElementObject>);
+
+impl fmt::Debug for AnyElement {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_struct("AnyElement").finish_non_exhaustive()
+    }
+}
+
+impl AnyElement {
+    pub(crate) fn new(element: impl Element) -> Self {
+        Self(Box::new(ElementState {
+            element,
+            layout: None,
+        }))
+    }
+
+    pub(crate) fn request_layout(
+        &mut self,
+        context: &mut ElementContext,
+    ) -> Result<LayoutId, Error> {
+        self.0.request_layout(context)
+    }
+
+    pub(crate) fn paint(&mut self, context: &mut ElementContext) -> Result<(), Error> {
+        self.0.paint(context)
+    }
+}
+
+trait ElementObject {
+    fn request_layout(&mut self, context: &mut ElementContext) -> Result<LayoutId, Error>;
+
+    fn paint(&mut self, context: &mut ElementContext) -> Result<(), Error>;
+}
+
+struct ElementState<E: Element> {
+    element: E,
+    layout: Option<(LayoutId, E::RequestLayoutState)>,
+}
+
+impl<E: Element> ElementObject for ElementState<E> {
+    fn request_layout(&mut self, context: &mut ElementContext) -> Result<LayoutId, Error> {
+        let (layout_id, request_layout) = self.element.request_layout(context)?;
+        self.layout = Some((layout_id, request_layout));
+
+        Ok(layout_id)
+    }
+
+    fn paint(&mut self, context: &mut ElementContext) -> Result<(), Error> {
+        let Some((layout_id, request_layout)) = self.layout.as_mut() else {
+            return Ok(());
+        };
+        let relative_bounds = context.layout.relative_bounds(*layout_id)?;
+        let bounds = Bounds {
+            origin: context.parent_origin + relative_bounds.origin,
+            size: relative_bounds.size,
+        };
+        let parent_origin = std::mem::replace(&mut context.parent_origin, bounds.origin);
+        let result = self.element.paint(bounds, request_layout, context);
+        context.parent_origin = parent_origin;
+
+        result
+    }
 }

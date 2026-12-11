@@ -3,7 +3,7 @@ mod geometry;
 
 pub use self::{
     color::Color,
-    geometry::{Bounds, Pixels, Point, ScaledPixels, Size},
+    geometry::{Bounds, Edges, Pixels, Point, ScaledPixels, Size},
 };
 
 #[derive(Debug, Default, Clone, PartialEq)]

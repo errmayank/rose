@@ -1,3 +1,5 @@
+use std::ops::Add;
+
 /// Logical pixels, independent of the display's scale factor.
 #[derive(Debug, Default, Clone, Copy, PartialEq, PartialOrd)]
 pub struct Pixels(pub f32);
@@ -9,6 +11,14 @@ impl Pixels {
     }
 }
 
+impl Add for Pixels {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self(self.0 + other.0)
+    }
+}
+
 /// Physical pixels, after applying the display's scale factor.
 #[derive(Debug, Default, Clone, Copy, PartialEq, PartialOrd)]
 pub struct ScaledPixels(pub f32);
@@ -17,6 +27,17 @@ pub struct ScaledPixels(pub f32);
 pub struct Point<T> {
     pub x: T,
     pub y: T,
+}
+
+impl<T: Add<Output = T>> Add for Point<T> {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self {
+            x: self.x + other.x,
+            y: self.y + other.y,
+        }
+    }
 }
 
 impl Point<Pixels> {
@@ -57,6 +78,26 @@ impl Bounds<Pixels> {
         Bounds {
             origin: self.origin.scale(factor),
             size: self.size.scale(factor),
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct Edges<T> {
+    pub top: T,
+    pub right: T,
+    pub bottom: T,
+    pub left: T,
+}
+
+impl<T: Copy> Edges<T> {
+    #[must_use]
+    pub const fn all(value: T) -> Self {
+        Self {
+            top: value,
+            right: value,
+            bottom: value,
+            left: value,
         }
     }
 }

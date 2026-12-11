@@ -1,3 +1,3 @@
 # Rose
 
-Work in progress.
+Cross-platform GPU-accelerated GUI framework.

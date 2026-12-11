@@ -12,7 +12,8 @@ use winit::{
 };
 
 use renderer::{RenderOutcome, Renderer};
-use scene::{Color, Scene};
+use scene::{Color, Pixels, Size};
+use view::Render;
 
 /// Opens a native window and runs the window event loop.
 ///
@@ -20,7 +21,7 @@ use scene::{Color, Scene};
 ///
 /// Returns an error when the window options are invalid, or when the event loop, native window, or
 /// renderer cannot be created or driven.
-pub fn run(options: WindowOptions) -> Result<(), Error> {
+pub fn run(options: WindowOptions, root: impl Render) -> Result<(), Error> {
     if options.width == 0 || options.height == 0 {
         return Err(Error::InvalidWindowSize {
             width: options.width,
@@ -33,7 +34,7 @@ pub fn run(options: WindowOptions) -> Result<(), Error> {
 
     let display_handle = event_loop.owned_display_handle();
     let error = Rc::new(RefCell::new(None));
-    let mut application = Application::new(options, display_handle, Rc::clone(&error));
+    let mut application = Application::new(options, root, display_handle, Rc::clone(&error));
     let result = event_loop.run_app(&mut application);
 
     if let Some(error) = error.borrow_mut().take() {
@@ -63,28 +64,29 @@ impl Default for WindowOptions {
 }
 
 #[derive(Debug)]
-struct Application {
+struct Application<R> {
     options: WindowOptions,
+    root: R,
     display_handle: OwnedDisplayHandle,
     window: Option<Arc<WinitWindow>>,
     renderer: Option<Renderer>,
-    scene: Scene,
     window_visible: bool,
     error: Rc<RefCell<Option<Error>>>,
 }
 
-impl Application {
+impl<R: Render> Application<R> {
     fn new(
         options: WindowOptions,
+        root: R,
         display_handle: OwnedDisplayHandle,
         error: Rc<RefCell<Option<Error>>>,
     ) -> Self {
         Self {
             options,
+            root,
             display_handle,
             window: None,
             renderer: None,
-            scene: Scene::new(),
             window_visible: false,
             error,
         }
@@ -150,11 +152,27 @@ impl Application {
             return;
         };
         let window = Arc::clone(window);
+
+        if self.renderer.is_none() {
+            return;
+        }
+
+        let scene = match view::draw(
+            &mut self.root,
+            viewport_size(&window),
+            scale_factor(&window),
+        ) {
+            Ok(scene) => scene,
+            Err(error) => {
+                self.fail(event_loop, Error::DrawView(error));
+                return;
+            }
+        };
         let Some(renderer) = self.renderer.as_mut() else {
             return;
         };
 
-        match renderer.render(&self.scene) {
+        match renderer.render(&scene) {
             Ok(RenderOutcome::Presented) => {
                 if !self.window_visible {
                     window.set_visible(true);
@@ -183,7 +201,7 @@ impl Application {
     }
 }
 
-impl ApplicationHandler for Application {
+impl<R: Render> ApplicationHandler for Application<R> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         self.resume(event_loop);
     }
@@ -228,5 +246,22 @@ impl ApplicationHandler for Application {
             WindowEvent::Occluded(false) => window.request_redraw(),
             _ => {}
         }
+    }
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Display scale factors are small values well within f32 precision"
+)]
+fn scale_factor(window: &WinitWindow) -> f32 {
+    window.scale_factor() as f32
+}
+
+fn viewport_size(window: &WinitWindow) -> Size<Pixels> {
+    let size = window.inner_size().to_logical::<f32>(window.scale_factor());
+
+    Size {
+        width: Pixels(size.width),
+        height: Pixels(size.height),
     }
 }

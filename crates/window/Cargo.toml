@@ -18,4 +18,5 @@ workspace = true
 futures.workspace = true
 renderer.workspace = true
 scene.workspace = true
+view.workspace = true
 winit.workspace = true

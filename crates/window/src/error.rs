@@ -8,6 +8,7 @@ pub enum Error {
     CreateWindow(OsError),
     CreateRenderer(renderer::Error),
     RenderFrame(renderer::Error),
+    DrawView(view::Error),
 }
 
 impl fmt::Display for Error {
@@ -22,6 +23,7 @@ impl fmt::Display for Error {
                 write!(formatter, "Failed to create renderer: {error}")
             }
             Self::RenderFrame(error) => write!(formatter, "Failed to render frame: {error}"),
+            Self::DrawView(error) => write!(formatter, "Failed to draw view: {error}"),
         }
     }
 }
@@ -32,6 +34,7 @@ impl error::Error for Error {
             Self::EventLoop(error) => Some(error),
             Self::CreateWindow(error) => Some(error),
             Self::CreateRenderer(error) | Self::RenderFrame(error) => Some(error),
+            Self::DrawView(error) => Some(error),
             Self::InvalidWindowSize { .. } => None,
         }
     }

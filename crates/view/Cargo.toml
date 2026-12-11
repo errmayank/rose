@@ -13,3 +13,7 @@ path = "src/view.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+scene.workspace = true
+taffy.workspace = true

@@ -17,6 +17,7 @@ publish = false
 bytemuck = { version = "1.25", features = ["derive"] }
 futures = { version = "0.3", default-features = false, features = ["executor", "std"] }
 palette = { version = "0.7", default-features = false, features = ["std"] }
+taffy = { version = "0.16", default-features = false, features = ["flexbox", "std", "taffy_tree"] }
 wgpu = { version = "31.0" }
 winit = { version = "0.30" }
 
